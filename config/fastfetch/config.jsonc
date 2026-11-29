@@ -1,26 +1,253 @@
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
   "logo": {
-    "source": "/home/pallaire/Pictures/Logos/arch.png",
-    "width": 50
+    "type": "auto", 
+    "position": "right",
+    "source": "/home/pallaire/Pictures/logos/arch.png",
+    "width": 48, 
+    "padding": {
+      "top": 3,
+      "left": 0
+    }       
+  },
+  "display": {
+    "bar": {
+      "width": 10
+    },
+    "percent": {
+      "type": 3,
+      "color": {
+        "green": "blue",
+        "yellow": "yellow"
+      },
+    },
+    "color": {
+      "keys": "blue"
+    },
+    "separator": "",
+    // Constants are reusable strings referenced by {$1}, {$2}, etc.
+    // These contain ANSI escape codes for cursor positioning
+    // Merken: "\u001b[52G", setzt den Cursor direkt in Spalte 52 
+    "constants": [
+      "───────────────────────────────────────────────────", // {$1} - horizontal line for inner borders
+      "\u001b[52D",                                     // {$2} - move cursor left 47 columns
+      "\u001b[52C",                                     // {$3} - move cursor right 47 columns
+      "\u001b[51C",                                     // {$4} - move cursor right 46 columns
+      "═══════════════════════════════════════════════════"  // {$5} - horizontal line for outer borders
+    ],
+    "brightColor": false
   },
   "modules": [
-    "title",
-    "separator",
-    "os",
-    "kernel",
-    "uptime",
-    "de",
-    "wm",
-    "terminal",
-    "display",
-    "board",
-    "cpu",
-    "gpu",
-    "memory",
-    "disk",
-    "localip",
-    "break",
-    "colors"
+    {
+      "type": "version",
+      "key": "╔═══════════════╦═{$5}╗\u001b[39D",
+      "format": "\u001b[1m{#keys} {1} - {2} "
+    },
+    {
+      // Key format breakdown for OS module:
+      // "║  {icon}  \u001b[s{sysname}\u001b[u\u001b[10C│{$3}║{$2}"
+      //
+      // ║                    - Left border of key block
+      //   {icon}             - OS icon (defined internally by fastfetch)
+      //   \u001b[s           - ANSI escape: save cursor position (ESC[s)
+      // {sysname}            - Format variable: system name (e.g., "Linux", "Darwin")
+      // \u001b[u             - ANSI escape: restore cursor to saved position (ESC[u)
+      //                        Necessary because the length of `{sysname}` differs between different platforms
+      // \u001b[10C           - ANSI escape: move cursor right 10 columns (ESC[10C)
+      // │                    - Right border of key block (always 10 columns from left border)
+      // {$3}                 - Reference to constants[2]: move cursor right 47 columns
+      // ║                    - Right border of value block
+      // {$2}                 - Reference to constants[1]: move cursor left 47 columns
+      //
+      // This creates a fixed-width layout where the key block is exactly 10 columns wide,
+      // regardless of the actual content length. The cursor manipulation ensures proper
+      // alignment for the table-like structure.
+      "type": "os",
+      "key": "║  {icon}  {sysname}     ║{$3}║{$2}"
+    },
+    {
+      "type": "kernel",
+      "key": "║  {icon}  Kernel    ║{$3}║{$2}",
+    },
+    {
+      "type": "bios",
+      "key": "║  {icon}  Bios      ║{$3}║{$2}"
+    },
+
+    // Hardware section with cyan color theme
+    {
+      "type": "custom",
+      "key": "║{#cyan}┌──────────────┬{$1}┐{#keys}║\u001b[34D",
+      "format": "{#bright_cyan} Hardware "
+    },
+    {
+      "type": "board",
+      // Similar structure but with cyan color formatting:
+      // │{#cyan}│             - Left border with cyan color
+      //  {icon}               - Chassis icon
+      //  Chassis             - Fixed label text
+      // │{$4}│{#keys}║{$2}    - Positioning and borders for value area
+      "key": "║{#cyan}│ {icon}  Board     │{$4}│{#keys}║{$2}"
+    },
+    {
+      "type": "memory",
+      "key": "║{#cyan}│ {icon}  RAM       │{$4}│{#keys}║{$2}"
+    },
+    //        {
+    //            "type": "swap",
+    //            "key": "║{#cyan}│ {icon}  SWAP      │{$4}│{#keys}║{$2}"
+    //        },
+    {
+      "type": "cpu",
+      "key": "║{#cyan}│ {icon}  CPU       │{$4}│{#keys}║{$2}",
+      "showPeCoreCount": true
+    },
+    {
+      "type": "gpu",
+      "key": "║{#cyan}│ {icon}  GPU       │{$4}│{#keys}║{$2}",
+      "format": "{2<18}", //<18 zeige nur 18 Stellen der Ausgabe
+
+    },
+    {
+      "type": "disk",
+      "key": "║{#cyan}│ {icon}  Disk      │{$4}│{#keys}║{$2}",
+      "format": "{size-percentage-bar} {size-used} ({size-percentage}) ~$:{mountpoint}"
+      //            "format": "{mountpoint} {size-used} \/ {size-total} ({size-percentage})",
+    },
+    {
+      "type": "sound",
+      "key": "║{#cyan}│ {icon}  Sound     │{$4}│{#keys}║{$2}",
+      "format": "{volume-percentage-bar} {volume-percentage} {3:24}"
+    },
+
+    //        {
+    //            "type": "battery",
+    //            "key": "║{#cyan}│ {icon}  Battery   │{$4}│{#keys}║{$2}"
+    //        },
+    {
+      "type": "custom",
+      "key": "║{#cyan}└──────────────┴{$1}┘{#keys}║",
+      "format": ""
+    },
+
+    // Desktop section with green color theme
+    {
+      "type": "custom",
+      "key": "║{#green}┌──────────────┬{$1}┐{#keys}║\u001b[33D",
+      "format": "{#bright_green} Desktop "
+    },
+    {
+      "type": "de",
+      "key": "║{#green}│ {icon}  Desktop   │{$4}│{#keys}║{$2}"
+    },
+    {
+      "type": "wm",
+      "key": "║{#green}│ {icon}  WM        │{$4}│{#keys}║{$2}"
+    },
+    {
+      "type": "lm",
+      "key": "║{#green}│ {icon}  LM        │{$4}│{#keys}║{$2}"
+    },
+    {
+      "type": "display",
+      "key": "║{#green}│ {icon}  Display   │{$4}│{#keys}║{$2}",
+      "compactType": "original-with-refresh-rate"
+    },
+    {
+      "type": "gpu",
+      "key": "║{#green}│ {icon}  G-Driver  │{$4}│{#keys}║{$2}",
+      "format": "{driver}"
+    },
+    {
+      "type": "wmtheme",
+      "key": "║{#green}│ {icon}  Theme     │{$4}│{#keys}║{$2}",
+      "format": "{~0,42}"
+    },
+    {
+      "type": "icons",
+      "key": "║{#green}│ {icon}  Icons     │{$4}│{#keys}║{$2}",
+    },
+    {
+      "type": "custom",
+      "key": "║{#green}└──────────────┴{$1}┘{#keys}║",
+      "format": ""
+    },
+
+    // Terminal section with yellow color theme
+    {
+      "type": "custom",
+      "key": "║{#yellow}┌──────────────┬{$1}┐{#keys}║\u001b[34D",
+      "format": "{#bright_yellow} Terminal "
+    },
+    {
+      "type": "shell",
+      "key": "║{#yellow}│ {icon}  Shell     │{$4}│{#keys}║{$2}"
+    },
+    {
+      "type": "terminal",
+      "key": "║{#yellow}│ {icon}  Terminal  │{$4}│{#keys}║{$2}"
+    },
+    {
+      "type": "terminalfont",
+      "key": "║{#yellow}│ {icon}  Term Font │{$4}│{#keys}║{$2}"
+    },
+    //        {
+    //            "type": "terminaltheme",
+    //            "key": "║{#yellow}│ {icon}  Colors    │{$4}│{#keys}║{$2}"
+    //        },
+    {
+      "type": "packages",
+      "key": "║{#yellow}│ {icon}  Packages  │{$4}│{#keys}║{$2}"
+    },
+    {
+      "type": "custom",
+      "key": "║{#yellow}└──────────────┴{$1}┘{#keys}║",
+      "format": ""
+    },
+
+    // Uptime section with magenta color theme
+    {
+      "type": "custom",
+      "key": "║{#magenta}┌──────────────┬{$1}┐{#keys}║\u001b[37D",
+      "format": "{#bright_magenta} Times & Weather "
+    },
+    {
+      "type": "uptime",
+      "key": "║{#magenta}│ {icon}  Uptime    │{$4}│{#keys}║{$2}"
+    },
+    {
+      "type": "command",
+      "keyIcon": "",
+      "key": "║{#magenta}│ {icon}  Login     │{$4}│{#keys}║{$2}",
+      "text": "who -u| awk 'NR==1 {split($3, d, \"-\"); print $1\" \" d[3]\".\"d[2]\".\"d[1]\" \"$4}'"
+    },
+    {
+      "type": "command",
+      "keyIcon": "󰅕",
+      "key": "║{#magenta}│ {icon}  OS Age    │{$4}│{#keys}║{$2}",
+      "text": "echo -n $(stat -c %W / | xargs -I{} date -d '@{}' '+%d.%m.%Y') ; echo -n \" $(( ($(date +%s) - $(stat -c %W /)) / 86400 )) days\""
+    },
+    {
+      "type": "weather",
+      "keyIcon": "",
+      "key": "║{#magenta}│ {icon}  Weather   │{$4}│{#keys}║{$2}",
+      "location": "Palm+Springs",
+      "timeout": 6000
+    },
+
+    {
+      "type": "custom",
+      "key": "║{#magenta}└──────────────┴{$1}┘{#keys}║",
+      "format": ""
+    },
+    {
+      "type": "custom",
+      "key": "╚═════════════════{$5}╝",                // Bottom border of the entire layout
+      "format": ""
+    },
+
+    // End with color palette and line break
+    //        "break",                                             // Add a blank line
+    //        "colors"                                             // Display color palette
   ]
 }

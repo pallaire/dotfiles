@@ -47,3 +47,19 @@ fi
 
 # PROMPT
 PS1='[\u@\[\e[31m\]\[\e[m\] \w]\$ '
+
+
+# Find the best "vim" available
+vim() {
+    if command -v nvim >/dev/null 2>&1; then
+        command nvim "$@"
+    elif command -v vim >/dev/null 2>&1; then
+        command vim "$@"
+    elif command -v vi >/dev/null 2>&1; then
+        command vi "$@"
+    else
+        echo "Error: Neither nvim, vim nor vi is installed." >&2
+        return 127
+    fi
+}
+

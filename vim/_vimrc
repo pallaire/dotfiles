@@ -63,6 +63,9 @@ call plug#begin()
 
 	" colors plugins
 	Plug 'patstockwell/vim-monokai-tasty' 
+
+	" nerdtree alternative
+	Plug 'lambdalisue/vim-fern'
 call plug#end()
 
 " FZF hotkeys
