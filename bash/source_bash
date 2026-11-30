@@ -1,6 +1,9 @@
+# SOURCE this file at the end of the default .bashrc file for the system
+#
+
+
 # Modify our PATH
 PATH=$HOME/bin:$HOME/.local/bin:$PATH
-
 if [ -d "/opt/homebrew/bin" ]; then
   PATH=/opt/homebrew/bin:$PATH
 fi
@@ -9,8 +12,6 @@ fi
 export EDITOR=vim
 export VISUAL=vim
 
-# SOURCE this file at the end of the default .bashrc file for the system
-#
 # INSTALL the following: lsd duf dust bat(or batcat) btop neovim yazi
 
 # some more ls aliases
@@ -36,6 +37,10 @@ fi
 # pacman / yay utils
 alias yaytop="yay -Qe"
 alias yayaur="yay -Qm"
+
+# Backups
+export RESTIC_REPOSITORY=/mnt/BackupDrive/restic
+export RESTIC_PASSWORD_FILE=~/.config/restic/gdrive.pass
 
 
 # AI
